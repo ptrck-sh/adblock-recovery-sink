@@ -15,6 +15,9 @@ urls=(
 	https://html-load.com/app.js
 	https://content-loader.com/app.js
 	https://dkyerkk91s4fa.cloudfront.net/main.js
+	https://html-load.com/bundle.js
+	https://fb.html-load.com/api.js
+	https://fb.content-loader.com/api.js
 )
 
 rm -rf "$work"
@@ -55,5 +58,8 @@ certutil -A -d "sql:$profile-home/.pki/nssdb" -n ars-e2e-root -t "C,," -i "$work
 status=0
 for url in "${urls[@]}"; do
 	uv run -q --with playwright python "$here/check.py" "$repo/test/fixtures/adshield-light/index.html" "$profile" "$rules" "$url" toast || status=1
+done
+for handshake in legacy v1; do
+	uv run -q --with playwright python "$here/check.py" "$repo/test/fixtures/adshield-light/index.html" "$profile" "$rules" https://html-load.com/bundle.js toast "$handshake" || status=1
 done
 exit "$status"
