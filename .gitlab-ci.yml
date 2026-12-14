@@ -52,39 +52,6 @@ include:
       to_image_tag: $CI_COMMIT_TAG
     rules:
       - if: $CI_COMMIT_TAG =~ /^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$/
-  #  - component: $CI_SERVER_FQDN/ptrck-sh/templates/ci-components/container-tag@1.0.0
-  #    inputs:
-  #      prefix: "ghcr:"
-  #      stage: push
-  #      to_image: ghcr.io/ptrck-sh/adblock-recovery-sink
-  #      dest_registry: ghcr.io
-  #      dest_username: pulsar501
-  #      dest_password: $GH_TOKEN_CLASSIC
-  #      needs_latest:
-  #        - job: container:build
-  #          optional: true
-  #  - component: $CI_SERVER_FQDN/ptrck-sh/templates/ci-components/container-tag@1.0.0
-  #    inputs:
-  #      prefix: "dockerhub:"
-  #      stage: push
-  #      to_image: docker.io/ptrcksh/adblock-recovery-sink
-  #      dest_registry: docker.io
-  #      dest_username: $DOCKERHUB_USERNAME
-  #      dest_password: $DOCKERHUB_TOKEN
-  #      needs_latest:
-  #        - job: container:build
-  #          optional: true
-  #  - component: $CI_SERVER_FQDN/ptrck-sh/templates/ci-components/container-tag@1.0.0
-  #    inputs:
-  #      prefix: "quay:"
-  #      stage: push
-  #      to_image: quay.io/ptrck-sh/adblock-recovery-sink
-  #      dest_registry: quay.io
-  #      dest_username: $QUAY_USERNAME
-  #      dest_password: $QUAY_TOKEN
-  #      needs_latest:
-  #        - job: container:build
-  #          optional: true
 
 go:build:
   stage: build
@@ -161,3 +128,45 @@ docs:build:
     - zola --root site build --output-dir public
   rules:
     - if: $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
+
+.publish:
+  stage: push
+  image:
+    name: quay.io/skopeo/stable:v1.20.0
+    entrypoint: [""]
+  needs:
+    - job: container:build
+      optional: true
+  before_script:
+    - skopeo login --username $CI_REGISTRY_USER --password $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - skopeo login --username "$DEST_USERNAME" --password "$DEST_PASSWORD" "${DEST_IMAGE%%/*}"
+  script:
+    - skopeo copy --all "docker://$CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG" "docker://$DEST_IMAGE:$DEST_TAG"
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$/
+      variables:
+        DEST_TAG: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      variables:
+        DEST_TAG: latest
+
+publish:quay:
+  extends: .publish
+  variables:
+    DEST_IMAGE: quay.io/ptrck-sh/adblock-recovery-sink
+    DEST_USERNAME: $QUAY_USERNAME
+    DEST_PASSWORD: $QUAY_TOKEN
+
+publish:ghcr:
+  extends: .publish
+  variables:
+    DEST_IMAGE: ghcr.io/ptrck-sh/adblock-recovery-sink
+    DEST_USERNAME: pulsar501
+    DEST_PASSWORD: $GH_TOKEN_CLASSIC
+
+publish:dockerhub:
+  extends: .publish
+  variables:
+    DEST_IMAGE: docker.io/ptrcksh/adblock-recovery-sink
+    DEST_USERNAME: $DOCKERHUB_USERNAME
+    DEST_PASSWORD: $DOCKERHUB_TOKEN
