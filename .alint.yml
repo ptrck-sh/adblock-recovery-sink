@@ -7,14 +7,14 @@ extends:
   - alint://bundled/agent-hygiene@v1
   - alint://bundled/agent-context@v1
   # renovate: datasource=gitlab-tags depName=ptrck-sh/templates/project-template-default
-  - https://gitlab.com/ptrck-sh/templates/project-template-default/-/raw/1.2.2/.alint/base.yml#sha256-76fb801a9dd03319339b05daa16e0f6478ab430af2ecdbcea0e164bae39ef410
+  - https://gitlab.com/ptrck-sh/templates/project-template-default/-/raw/1.3.2/.alint/base.yml#sha256-636101c3d5a900430cc1c7428179e21585980432d585ee4be220b6790ade8a5a
   # renovate: datasource=gitlab-tags depName=ptrck-sh/templates/project-template-default
-  - https://gitlab.com/ptrck-sh/templates/project-template-default/-/raw/1.2.2/.alint/profiles/container.yml#sha256-c260b47513c367cd8a78685de7eed12495e86c0a5023c569c1cc6f3ded2043a8
+  - https://gitlab.com/ptrck-sh/templates/project-template-default/-/raw/1.3.2/.alint/profiles/container.yml#sha256-c260b47513c367cd8a78685de7eed12495e86c0a5023c569c1cc6f3ded2043a8
 
 # Lets the central policy use `ignore:` and create files (alint >= 0.24).
 # Same URLs as in `extends:`, without the hash. Renovate bumps both.
 trusted_extends:
   # renovate: datasource=gitlab-tags depName=ptrck-sh/templates/project-template-default
-  - https://gitlab.com/ptrck-sh/templates/project-template-default/-/raw/1.2.2/.alint/base.yml
+  - https://gitlab.com/ptrck-sh/templates/project-template-default/-/raw/1.3.2/.alint/base.yml
   # renovate: datasource=gitlab-tags depName=ptrck-sh/templates/project-template-default
-  - https://gitlab.com/ptrck-sh/templates/project-template-default/-/raw/1.2.2/.alint/profiles/container.yml
+  - https://gitlab.com/ptrck-sh/templates/project-template-default/-/raw/1.3.2/.alint/profiles/container.yml
