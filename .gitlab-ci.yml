@@ -56,7 +56,7 @@ include:
 go:build:
   stage: build
   image:
-    name: goreleaser/goreleaser:v2.20.6
+    name: goreleaser/goreleaser:v2.20.7
     entrypoint: [""]
   tags: [$CONTAINER_BUILD_RUNNER]
   variables:
@@ -132,7 +132,7 @@ docs:build:
 .publish:
   stage: push
   image:
-    name: quay.io/skopeo/stable:v1.20.0
+    name: quay.io/skopeo/stable:v1.25.1
     entrypoint: [""]
   needs:
     - job: container:build
